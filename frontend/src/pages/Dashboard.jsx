@@ -28,6 +28,31 @@ function Dashboard({ onNavigate, history = [] }) {
 
     const qualityScore = latestAnalysis?.quality_score ?? "-";
 
+    const scoreNumber =
+        qualityScore === "-" ? null : Math.min(100, Math.max(0, Number(qualityScore)));
+
+    const qualityCategory =
+        scoreNumber === null
+            ? "Not Available"
+            : scoreNumber >= 90
+                ? "Excellent"
+                : scoreNumber >= 75
+                    ? "Good"
+                    : scoreNumber >=60
+                        ? "Average"
+                        : "Needs Improvement";
+                        
+    const scoreColor =
+        scoreNumber === null
+            ? "#64748b"
+            : scoreNumber >= 90
+                ? "#22c55e"
+                : scoreNumber >= 75
+                    ? "#3b82f6"
+                    : scoreNumber >= 60
+                        ? "#f59e0b"
+                        : "#ef4444";
+
     const recentFindings = latestAnalysis?.findings || [];
 
     return (
@@ -85,6 +110,59 @@ function Dashboard({ onNavigate, history = [] }) {
                     description="Score based on detected issues"
                     icon={ShieldCheck}
                 />
+            </section>
+
+            <section className="dashboard-panel quality-score-panel">
+                <div className="panel-heading">
+                    <div>
+                        <h3>Code Quality Overview</h3>
+                        <p>Your latest analysis quality assessment</p>
+                    </div>
+                </div>
+
+                <div className="quality-score-content">
+                    <div
+                        className="score-circle"
+                        style={{
+                            "--score": scoreNumber ?? 0,
+                            "--score-color": scoreColor,
+                        }}
+                    >
+                        <div className="score-circle-inner">
+                            <strong>
+                                {scoreNumber === null ? "--" : scoreNumber}
+                            </strong>
+                            <span>out of 100</span>
+                        </div>
+                    </div>
+
+                    <div className="score-details">
+                        <span
+                            className="score-category"
+                            style={{ color: scoreColor }}
+                        >
+                            {qualityCategory}
+                        </span>
+
+                        <h4>
+                            {scoreNumber === null
+                                ? "No score available yet"
+                                : scoreNumber >= 90
+                                    ? "Excellent code quality!"
+                                    : scoreNumber >=75
+                                        ? "Good code quality"
+                                        : scoreNumber >= 60
+                                            ? "Room for improvement"
+                                            : "Your code needs improvement"}
+                        </h4>
+
+                        <p>
+                            {scoreNumber === null
+                                ? "Analyze Python code to generate your quality score."
+                                : "Your score is calculated using findings from Ruff, Pylint, and Radon."}
+                        </p>
+                    </div>
+                </div>
             </section>
 
             <section className="dashboard-content-grid">
