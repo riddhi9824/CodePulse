@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from radon.complexity import cc_visit
+from radon.metrics import mi_visit
 
 
 def analyze_code(source_code: str) -> dict:
@@ -24,6 +25,7 @@ def analyze_code(source_code: str) -> dict:
         return {
             "success": False,
             "message": "The submitted code contains a syntax error.",
+            "quality_score": 0,
             "findings": [
                 {
                     "tool": "Python",
@@ -42,10 +44,22 @@ def analyze_code(source_code: str) -> dict:
         }
 
     findings = []
+
+    source_lines = source_code.splitlines()
+    comment_lines = [
+        line for line in source_lines
+        if line.strip().startswith("#")
+    ]
+
     metrics = {
-        "lines_of_code": len(source_code.splitlines()),
+        "lines_of_code": len(source_lines),
+        "blank_lines": sum(1 for line in source_lines if not line.strip()),
+        "comment_lines": len(comment_lines),
         "function_count": 0,
+        "class_count": 0,
         "average_complexity": 0,
+        "maximum_complexity": 0,
+        "maintainability_index": 0,
     }
 
     # Use a temporary directory so submitted code is not saved
@@ -166,24 +180,35 @@ def analyze_code(source_code: str) -> dict:
                 }
             )
 
-    # Calculate cyclomatic complexity using Radon.
+    # Calculate cyclomatic complexity and maintainabilty using Radon.
     try:
         blocks = cc_visit(source_code)
 
         complexities = [block.complexity for block in blocks]
 
-        metrics["function_count"] = len(
-            [
-                block
-                for block in blocks
-                if block.__class__.__name__ in ("Function", "AsyncFunction")
-            ]
+        metrics["function_count"] = sum(
+            1
+            for block in blocks
+            if block.__class__.__name__ in ("Function", "AsyncFunction")
+        )
+
+        metrics["class_count"] = sum(
+            1 for node in ast.walk(ast.parse(source_code))
+            if isinstance(node, ast.ClassDef)
         )
 
         metrics["average_complexity"] = (
             round(sum(complexities) / len(complexities), 2)
             if complexities
             else 0
+        )
+
+        metrics["maximum_complexity"] = (
+            max(complexities) if complexities else 0
+        )
+
+        metrics["maintainability_index"] = round(
+            mi_visit(source_code, multi=True), 2
         )
 
         for block in blocks:
@@ -209,15 +234,37 @@ def analyze_code(source_code: str) -> dict:
                 "tool": "Radon",
                 "type": "tool_error",
                 "severity": "warning",
-                "message": "Radon could not calculate code complexity.",
+                "message": "Radon could not calculate code metrics.",
                 "line": None,
                 "column": None,
             }
         )
 
+    #Calculate the CodePulse quality score.
+    severity_deductions ={
+        "fatal": 15,
+        "error": 10,
+        "warning": 5,
+        "refactor": 3,
+        "convention": 2,
+        "information": 1,
+    }
+
+    total_deduction = sum(
+        severity_deductions.get(
+            issue.get("severity", "").lower(),
+            0,
+        )
+        for issue in findings
+        if issue.get("type") != "tool_error"
+    )
+
+    quality_score = max(0, min(100, 100 - total_deduction))
+
     return {
         "success": True,
         "message": "Code analysis completed successfully.",
+        "quality_score": quality_score,
         "findings": findings,
         "metrics": metrics,
         "summary": {

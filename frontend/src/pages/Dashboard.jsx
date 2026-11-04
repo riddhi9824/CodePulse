@@ -11,23 +11,24 @@ import {
 import MetricCard from "../components/MetricCard";
 import IssueTable from "../components/IssueTable";
 
-function Dashboard({ onNavigate }) {
-    const sampleFindings = [
-        {
-            severity: "warning",
-            tool: "Ruff",
-            rule: "F401",
-            message: "Imported module is never used.",
-            line: 8,
-        },
-        {
-            severity: "warning",
-            tool: "Radon",
-            rule: "Complexity",
-            message: "Review the complexity of this function.",
-            line: 24,
-        },
-    ];
+function Dashboard({ onNavigate, history = [] }) {
+    const latestAnalysis = history[0]?.result;
+    const latestMetrics = latestAnalysis?.metrics || {};
+
+    const filesAnalyzed = history.length;
+
+    const issuesDetected =
+        latestAnalysis?.summary?.total_issues ??
+        latestAnalysis?.findings?.length ??
+        history[0]?.issueCount ??
+        0;
+
+    const averageComplexity =
+        latestMetrics.average_complexity ?? "-";
+
+    const qualityScore = latestAnalysis?.quality_score ?? "-";
+
+    const recentFindings = latestAnalysis?.findings || [];
 
     return (
         <div className="dashboard-page">
@@ -59,23 +60,30 @@ function Dashboard({ onNavigate }) {
             <section className="metrics-grid">
                 <MetricCard
                     title="Files Analyzed"
-                    value="0"
-                    description="Files analyzed in this session"
+                    value={filesAnalyzed}
+                    description="Total analyses saved in history"
                     icon={FileCode2}
                 />
 
                 <MetricCard
                     title="Issues Detected"
-                    value="-"
-                    description="Calculated from analysis results"
+                    value={issuesDetected}
+                    description="Findings from the latest analysis"
                     icon={ShieldCheck}
                 />
 
                 <MetricCard
                     title="Complexity"
-                    value="-"
-                    description="Measured using Radon"
+                    value={averageComplexity}
+                    description="Average cyclomatic complexity"
                     icon={Gauge}
+                />
+
+                <MetricCard
+                    title="Code Quality"
+                    value={qualityScore === "-" ? "-" : `${qualityScore}/100`}
+                    description="Score based on detected issues"
+                    icon={ShieldCheck}
                 />
             </section>
 
@@ -84,13 +92,27 @@ function Dashboard({ onNavigate }) {
                     <div className="panel-heading">
                         <div>
                             <h3>Recent Findings</h3>
-                            <p>Example findings to preview the interface</p>
+                            <p>
+                                {latestAnalysis
+                                    ? "Issues detected in your latest analysis"
+                                    : "Run an analysis to see your findings here"}
+                            </p>
                         </div>
-
-                        <span className="preview-badge">PREVIEW</span>
                     </div>
 
-                    <IssueTable findings={sampleFindings} />
+                    {latestAnalysis ? (
+                        recentFindings.length > 0 ? (
+                            <IssueTable findings={recentFindings} />
+                        ) : (
+                            <p className="empty-state">
+                                No issues found in the latest analysis. Great work!
+                            </p>
+                        )
+                    ) : (
+                        <p className="empty-state">
+                            Your analysis findings will appear here.
+                        </p>
+                    )}
                 </div>
 
                 <div className="dashboard-panel quick-panel">

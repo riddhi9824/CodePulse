@@ -134,7 +134,10 @@ function App() {
         )}
 
         {activePage === "dashboard" && (
-          <Dashboard onNavigate={setActivePage} />
+          <Dashboard
+            onNavigate={setActivePage}
+            history={history}
+          />
         )}
 
         {activePage === "analyze" && (
