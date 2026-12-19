@@ -1196,3 +1196,26 @@
     font-size: 13px;
     font-weight: 600;
 }
+
+
+/* Quality Score Trend Chart */
+
+.quality-trend-panel {
+    margin-top: 23px;
+    padding-bottom: 20px;
+}
+
+.quality-trend-panel .recharts-default-tooltip {
+    background-color: var(--panel) !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px;
+}
+
+.quality-trend-panel .recharts-tooltip-label,
+.quality-trend-panel .recharts-tooltip-item {
+    color: #e8efff !important;
+}
+
+.quality-trend-panel .recharts-cartesian-axis-tick-value {
+    fill: #8998ae;
+}

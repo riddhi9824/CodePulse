@@ -20,6 +20,8 @@ import {
     XAxis,
     YAxis,
     CartesianGrid,
+    LineChart,
+    Line,
 } from "recharts";
 
 import MetricCard from "../components/MetricCard";
@@ -109,6 +111,14 @@ function Dashboard({ onNavigate, history = [] }) {
 
     const maintainabilityIndex = 
         latestAnalysis?.metrics?.maintainability_index ?? null;
+
+    const qualityTrendData = [...history]
+        .reverse()
+        .slice(-10)
+        .map((item, index) => ({
+            name: `Analysis ${index + 1}`,
+            score: item.result?.quality_score ?? null,
+        }));
 
     return (
         <div className="dashboard-page">
@@ -378,6 +388,54 @@ function Dashboard({ onNavigate, history = [] }) {
                 ) : (
                     <p className="chart-empty">
                         No maintainability metrics available.
+                    </p>
+                )}
+            </section>
+
+            <section className="dashboard-panel quality-trend-panel">
+                <div className="panel-heading">
+                    <div>
+                        <h3>Quality Score Trend</h3>
+                        <p>Compare quality scores across recent analyses</p>
+                    </div>
+                </div>
+
+                {qualityTrendData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height={300}>
+                        <LineChart
+                            data={qualityTrendData}
+                            margin={{ top: 20, right: 25, left: 0, bottom: 10 }}
+                        >
+                            <CartesianGrid
+                                strokeDasharray="3 3"
+                                stroke="#334155"
+                                vertical={false}
+                            />
+                            <XAxis
+                                dataKey="name"
+                                stroke="#8998ae"
+                                fontSize={12}
+                            />
+                            <YAxis
+                                domain={[0, 100]}
+                                stroke="#8998ae"
+                                fontSize={12}
+                            />
+                            <Tooltip />
+                            <Line
+                                type="monotone"
+                                dataKey="score"
+                                name="Quality Score"
+                                stroke="#3b82f6"
+                                strokeWidth={3}
+                                dot={{ r: 5 }}
+                                activeDot={{ r: 8 }}
+                            />
+                        </LineChart>
+                    </ResponsiveContainer>
+                ) : (
+                    <p className="chart-empty">
+                        No historical analysis data available.
                     </p>
                 )}
             </section>
