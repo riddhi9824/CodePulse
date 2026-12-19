@@ -261,10 +261,26 @@ def analyze_code(source_code: str) -> dict:
 
     quality_score = max(0, min(100, 100 - total_deduction))
 
+    severity_breakdown = {
+        "fatal": 0,
+        "error": 0,
+        "warning": 0,
+        "refactor": 0,
+        "convention": 0,
+        "information": 0,
+    }
+
+    for issue in findings:
+        severity = issue.get("severity", "").lower()
+
+        if issue.get("type") != "tool_error" and severity in severity_breakdown:
+            severity_breakdown[severity] += 1
+
     return {
         "success": True,
         "message": "Code analysis completed successfully.",
         "quality_score": quality_score,
+        "severity_breakdown": severity_breakdown,
         "findings": findings,
         "metrics": metrics,
         "summary": {

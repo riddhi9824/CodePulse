@@ -1037,3 +1037,58 @@
         font-size: 12px;
     }
 }
+
+
+/* Issue Severity Breakdown */
+
+.severity-panel {
+    margin-top: 23px;
+}
+
+.severity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    padding: 10px 25px 25px;
+}
+
+.severity-card {
+    padding: 17px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.severity-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #8998ae;
+    font-size: 12px;
+}
+
+.severity-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.severity-card strong {
+    display: block;
+    margin-top: 12px;
+    color: #e8efff;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+    .severity-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .severity-grid {
+        grid-template-columns: 1fr;
+    }
+}

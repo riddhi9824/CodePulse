@@ -53,6 +53,15 @@ function Dashboard({ onNavigate, history = [] }) {
                         ? "#f59e0b"
                         : "#ef4444";
 
+    const severityBreakdown = latestAnalysis?.severity_breakdown || {
+        fatal: 0,
+        error: 0,
+        warning: 0,
+        refactor: 0,
+        convention: 0,
+        information: 0,
+    };
+
     const recentFindings = latestAnalysis?.findings || [];
 
     return (
@@ -162,6 +171,38 @@ function Dashboard({ onNavigate, history = [] }) {
                                 : "Your score is calculated using findings from Ruff, Pylint, and Radon."}
                         </p>
                     </div>
+                </div>
+            </section>
+
+            <section className="dashboard-panel severity-panel">
+                <div className="panel-heading">
+                    <div>
+                        <h3>Issue Severity Breakdown</h3>
+                        <p>Distribution of findings from your latest analysis</p>
+                    </div>
+                </div>
+
+                <div className="severity-grid">
+                    {[
+                        { label: "Fatal", key: "fatal", color: "#ef4444" },
+                        { label: "Error", key: "error", color: "#f97316" },
+                        { label: "Warning", key: "warning", color: "#f59e0b" },
+                        { label: "Refactor", key: "refactor", color: "#3b82f6" },
+                        { label: "Convention", key: "convention", color: "#8b5cf6" },
+                        { label: "Information", key: "information", color: "#06b6d4" },
+                    ].map((item) => (
+                        <div className="severity-card" key={item.key}>
+                            <div className="severity-card-heading">
+                                <span
+                                    className="severity-dot"
+                                    style={{ backgroundColor: item.color }}
+                                />
+                                <span>{item.label}</span>
+                            </div>
+
+                            <strong>{severityBreakdown[item.key]}</strong>
+                        </div>
+                    ))}
                 </div>
             </section>
 
