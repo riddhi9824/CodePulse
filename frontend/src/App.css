@@ -1092,3 +1092,34 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Issue Distribution Chart */
+
+.issue-distribution-panel {
+    margin-top: 23px;
+    padding-bottom: 20px;
+}
+
+.issue-distribution-panel .recharts-legend-item-text {
+    color: #8998ae !important;
+    font-size: 13px;
+}
+
+.issue-distribution-panel .recharts-default-tooltip {
+    background-color: var(--panel) !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px;
+}
+
+.issue-distribution-panel .recharts-tooltip-label,
+.issue-distribution-panel .recharts-tooltip-item {
+    color: #e8efff !important;
+}
+
+.chart-empty {
+    text-align: center;
+    color: #8998ae;
+    padding: 60px 20px;
+    font-size: 14px;
+}

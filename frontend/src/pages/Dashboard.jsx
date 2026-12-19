@@ -8,6 +8,15 @@ import {
     SectionIcon,
 } from "lucide-react";
 
+import {
+    PieChart,
+    Pie,
+    Cell,
+    Tooltip,
+    Legend,
+    ResponsiveContainer,
+} from "recharts";
+
 import MetricCard from "../components/MetricCard";
 import IssueTable from "../components/IssueTable";
 
@@ -63,6 +72,24 @@ function Dashboard({ onNavigate, history = [] }) {
     };
 
     const recentFindings = latestAnalysis?.findings || [];
+
+    const issueDistribution = [
+        {
+            name: "Ruff",
+            value: latestAnalysis?.summary?.ruff_issues || 0,
+            color: "#3b82f6",
+        },
+        {
+            name: "Pylint",
+            value: latestAnalysis?.summary?.pylint_issues || 0,
+            color: "#8b5cf6",
+        },
+        {
+            name: "Radon",
+            value: latestAnalysis?.summary?.radon_issues || 0,
+            color: "#22c55e",
+        },
+    ].filter((item) => item.value > 0);
 
     return (
         <div className="dashboard-page">
@@ -204,6 +231,44 @@ function Dashboard({ onNavigate, history = [] }) {
                         </div>
                     ))}
                 </div>
+            </section>
+
+            <section className="dashboard-panel issue-distribution-panel">
+                <div className="panel-heading">
+                    <div>
+                        <h3>Issue Distribution by Tool</h3>
+                        <p>Issues detected by static analysis tools</p>
+                    </div>
+                </div>
+
+                {issueDistribution.length> 0 ? (
+                    <ResponsiveContainer width="100%" height={300}>
+                        <PieChart>
+                            <Pie
+                                data={issueDistribution}
+                                dataKey="value"
+                                nameKey="name"
+                                innerRadius={65}
+                                outerRadius={100}
+                                paddingAngle={4}
+                                stroke="none"
+                            >
+                                {issueDistribution.map((item) => (
+                                    <Cell
+                                        key={item.name}
+                                        fill={item.color}
+                                    />
+                                ))}
+                            </Pie>
+                            <Tooltip />
+                            <Legend />
+                        </PieChart>
+                    </ResponsiveContainer>
+                ) : (
+                    <p className="chart-empty">
+                        No issues available to display.
+                    </p>
+                )}
             </section>
 
             <section className="dashboard-content-grid">
