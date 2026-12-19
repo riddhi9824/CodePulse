@@ -15,6 +15,11 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
 } from "recharts";
 
 import MetricCard from "../components/MetricCard";
@@ -90,6 +95,20 @@ function Dashboard({ onNavigate, history = [] }) {
             color: "#22c55e",
         },
     ].filter((item) => item.value > 0);
+
+    const complexityData = [
+        {
+            name: "Average Complexity",
+            value: latestAnalysis?.metrics?.average_complexity ?? 0,
+        },
+        {
+            name: "Maximum Complexity",
+            value: latestAnalysis?.metrics?.maximum_complexity ?? 0,
+        },
+    ];
+
+    const maintainabilityIndex = 
+        latestAnalysis?.metrics?.maintainability_index ?? null;
 
     return (
         <div className="dashboard-page">
@@ -267,6 +286,98 @@ function Dashboard({ onNavigate, history = [] }) {
                 ) : (
                     <p className="chart-empty">
                         No issues available to display.
+                    </p>
+                )}
+            </section>
+
+            <section className="dashboard-panel complexity-panel">
+                <div className="panel-heading">
+                    <div>
+                        <h3>Code Complexity Analysis</h3>
+                        <p>Cyclomatic complexity metrics from Radon</p>
+                    </div>
+                </div>
+
+                {latestAnalysis?.metrics ? (
+                    <ResponsiveContainer width="100%" height={280}>
+                        <BarChart
+                            data={complexityData}
+                            margin={{ top: 20, right: 25, left: 0, bottom: 10 }}
+                        >
+                            <CartesianGrid
+                                strokeDasharray="3 3"
+                                stroke="#334155"
+                                vertical={false}
+                            />
+                            <XAxis
+                                dataKey="name"
+                                stroke="#8998ae"
+                                fontSize={12}
+                            />
+                            <YAxis
+                                stroke="#8998ae"
+                                fontSize={12}
+                            />
+                            <Tooltip
+                                cursor={{ fill: "rgba(148, 163, 184, 0.08)" }}
+                            />
+                            <Bar
+                                dataKey="value"
+                                name="Complexity"
+                                fill="#3b82f6"
+                                radius={[6, 6, 0, 0]}
+                                barSize={55}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
+                ): (
+                    <p className="chart-empty">
+                        No complexity metrics available.
+                    </p>
+                )}
+            </section>
+
+            <section className="dashboard-panel maintainability-panel">
+                <div className="panel-heading">
+                    <div>
+                        <h3>Maintainability Index</h3>
+                        <p>Code maintainability assessment from Radon</p>
+                    </div>
+                </div>
+
+                {maintainabilityIndex !== null ? (
+                    <div className="maintainability-content">
+                        <div className="maintainability-value">
+                            <strong>{Number(maintainabilityIndex).toFixed(2)}</strong>
+                            <span>/ 100</span>
+                        </div>
+
+                        <div className="maintainability-track">
+                            <div
+                                className="maintainability-fill"
+                                style={{
+                                    width: `${Math.max(0, Math.min(100, maintainabilityIndex))}%`,
+                                    backgroundColor:
+                                        maintainabilityIndex > 19
+                                            ? "#22c55e"
+                                            : maintainabilityIndex > 9
+                                            ? "#f59e0b"
+                                            : "#ef4444",  
+                                }}
+                            />
+                        </div>
+
+                        <p className="maintainability-status">
+                            {maintainabilityIndex > 19
+                                ? "High Maintainability"
+                                : maintainabilityIndex > 9
+                                ? "Moderate Maintainability"
+                                : "Low Maintainability"}
+                        </p>
+                    </div>
+                ) : (
+                    <p className="chart-empty">
+                        No maintainability metrics available.
                     </p>
                 )}
             </section>

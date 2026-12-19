@@ -1123,3 +1123,76 @@
     padding: 60px 20px;
     font-size: 14px;
 }
+
+
+/* Code Complexity Chart */
+
+.complexity-panel {
+    margin-top: 23px;
+    padding-bottom: 20px;
+}
+
+.complexity-panel .recharts-default-tooltip {
+    background-color: var(--panel) !important;
+    border: 1px solid #334155 !important;
+    border-radius: 8px;
+}
+
+.complexity-panel .recharts-tooltip-label,
+.complexity-panel .recharts-tooltip-item {
+    color: #e8efff !important;
+}
+
+.complexity-panel .recharts-cartesian-axis-tick-value {
+    fill: #8998ae;
+}
+
+
+/* Maintainability Index */
+
+.maintainability-panel {
+    margin-top: 23px;
+}
+
+.maintainability-content {
+    padding: 10px 25px 28px;
+}
+
+.maintainability-value {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.maintainability-value strong {
+    color: #e8efff;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.maintainability-value span {
+    color: #8998ae;
+    font-size: 14px;
+}
+
+.maintainability-track {
+    width: 100%;
+    height: 12px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #263143;
+}
+
+.maintainability-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.maintainability-status {
+    margin: 15px 0 0;
+    color: #a6b4c8;
+    font-size: 13px;
+    font-weight: 600;
+}
