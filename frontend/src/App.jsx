@@ -7,7 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import AnalyzeCode from "./pages/AnalyzeCode";
 import AnalysisHistory from "./pages/AnalysisHistory";
 
-import { analyzeCode } from "./services/api";
+import { analyzeCode, getReports, clearReports } from "./services/api";
 
 const pageDetails = {
   dashboard: {
@@ -29,24 +29,57 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [findings, setFindings] = useState([]);
   const [analysisResult, setAnalysisResult] = useState(null);
-  const [history, setHistory] = useState(() => {
-    try {
-      const savedHistory = localStorage.getItem("codepulse_history");
-      return savedHistory ? JSON.parse(savedHistory) : [];
-    } catch {
-      return [];
-    }
-  });
+  
+  const [history, setHistory] = useState([]);
+
+  const loadHistory = async () => {
+    const reports = await getReports();
+
+    const formattedHistory = reports.map((report) => ({
+      id: String(report.id),
+      fileName: report.fileName,
+      timestamp: report.created_at,
+      issueCount: report.total_issues,
+      result: report,
+    }));
+
+    setHistory(formattedHistory);
+  };
 
   useEffect(() => {
-    localStorage.setItem("codepulse_history", JSON.stringify(history));
-  }, [history]);
+    loadHistory().catch((error) => {
+      console.error("Failed to load analysis history:", error);
+
+      setNotification({
+        type: "error",
+        message: "Failed to load analysis history from the database.",
+      });
+    });
+  }, []);
 
   const [notification, setNotification] = useState(null);
 
-  const handleClearHistory = () => {
-    setHistory([]);
-    localStorage.removeItem("codepulse_history");
+  const handleClearHistory = async () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete all analysis reports?"
+    );
+
+    if(!confirmed) return;
+
+    try {
+      await clearReports();
+      setHistory([]);
+
+      setNotification({
+        type: "success",
+        message: "Analysis history cleared successfully.",
+      });
+    } catch (error) {
+      setNotification({
+        type: "error",
+        message: "Failed to clear analysis history.",
+      });
+    }
   };
 
   const handleAnalyze = async (code) => {
@@ -63,15 +96,7 @@ function App() {
       setFindings(normalizedFindings);
       setAnalysisResult(result);
 
-      const historyItem = {
-        id: `${Date.now()}`,
-        fileName: "main.py",
-        timestamp: new Date().toISOString(),
-        issueCount: normalizedFindings.length,
-        result,
-      };
-
-      setHistory((previous) => [historyItem, ...previous]);
+      await loadHistory();
 
       setNotification({
         type: "success",

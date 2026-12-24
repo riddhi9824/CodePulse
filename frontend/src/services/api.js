@@ -18,4 +18,14 @@ export const checkBackendHealth = async() => {
     return response.data;
 };
 
+export const getReports = async() => {
+    const response = await api.get("/api/reports");
+    return response.data;
+};
+
+export const clearReports = async() => {
+    const response = await api.delete("/api/reports");
+    return response.data;
+};
+
 export default api;
